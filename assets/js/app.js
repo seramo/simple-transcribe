@@ -68,8 +68,20 @@ const VARIANTS = {
 // what the language detector calls some of them
 const DETECTED = { uz: 'uz-Latn', zh: 'zh-Hans', no: 'no-Bokmål', nb: 'no-Bokmål', nn: 'no-Nynorsk', ku: 'ku-Kurmanji', kmr: 'ku-Kurmanji', ckb: 'ku-Sorani' };
 
-const names = new Intl.DisplayNames(['en'], { type: 'language' });
-const nameOf = (code) => ({ ba: 'Bashkir', bn: 'Bengali' })[code] || names.of(code); // Chrome has no name for ba
+// as the tinyasr demo names them; browsers do not know them all (some show just "tg" or "or")
+const NAMES = {
+  en: 'English', ru: 'Russian', uk: 'Ukrainian', es: 'Spanish', it: 'Italian', pt: 'Portuguese', uz: 'Uzbek', fa:
+  'Persian', km: 'Khmer', ar: 'Arabic', id: 'Indonesian', ms: 'Malay', fr: 'French', de: 'German', zh: 'Chinese', tr:
+  'Turkish', az: 'Azerbaijani', hi: 'Hindi', mr: 'Marathi', ur: 'Urdu', pl: 'Polish', cs: 'Czech', sk: 'Slovak', bg:
+  'Bulgarian', sr: 'Serbian', hr: 'Croatian', bs: 'Bosnian', sl: 'Slovenian', mk: 'Macedonian', ko: 'Korean', vi:
+  'Vietnamese', nl: 'Dutch', sv: 'Swedish', no: 'Norwegian', da: 'Danish', is: 'Icelandic', af: 'Afrikaans', ja:
+  'Japanese', he: 'Hebrew', kk: 'Kazakh', ky: 'Kyrgyz', th: 'Thai', lo: 'Lao', my: 'Burmese', gu: 'Gujarati', bn:
+  'Bengali', pa: 'Punjabi', si: 'Sinhala', or: 'Odia', as: 'Assamese', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ml:
+  'Malayalam', hu: 'Hungarian', fi: 'Finnish', et: 'Estonian', ro: 'Romanian', sq: 'Albanian', el: 'Greek', ka:
+  'Georgian', hy: 'Armenian', yue: 'Cantonese', lt: 'Lithuanian', lv: 'Latvian', ku: 'Kurdish', tt: 'Tatar', ba:
+  'Bashkir', mn: 'Mongolian', tg: 'Tajik', tk: 'Turkmen', am: 'Amharic', be: 'Belarusian',
+};
+const nameOf = (code) => NAMES[code];
 const LANGS = {}; // code: { name, model }
 for (const [model, [, codes]] of Object.entries(MODELS)) {
   for (const code of codes.split(' ')) LANGS[code] = { model, name: VARIANTS[code] || nameOf(code) };
@@ -626,8 +638,8 @@ async function record() {
   } finally {
     opening = false;
   }
-  // like 2026-12-29 14-30-05: local time, and safe in a file name
-  j = newJob('mic', 'Recording ' + new Date().toLocaleString('sv').replaceAll(':', '-'), langPick.value);
+  // like recording_2026-12-29_14-30-05, in local time
+  j = newJob('mic', 'recording_' + new Date().toLocaleString('sv').replace(' ', '_').replaceAll(':', '-'), langPick.value);
   j.chunks = [];
   $('#liveBtn').hidden = true;
   view('recording');
@@ -1292,7 +1304,7 @@ function download(blob, ext) {
   job.saved = true;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = job.name.replace(/\.[^.]+$/, '') + '.' + ext;
+  a.download = job.name.replace(/\.[^.]+$/, '').replace(/\s+/g, '_') + '.' + ext;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
