@@ -360,12 +360,13 @@ async function detect(speech, enough) {
 function likeliest(all, enough) {
   const best = (list) => list.reduce((a, b) => (LANGS[b.code] && !(a?.p >= b.p) ? b : a), null);
   const top = best(all);
-  if (!top || top.p >= enough) return top && { ...top, sure: true };
+  const persian = all.some((l) => l.code === 'fa' && l.p >= 0.02); // on FLEURS clips, never when it was sure of another language
+  if (!top || top.p >= enough) return top && { ...top, sure: true, persian };
   const weighed = all.map(({ code, p }) => ({ code, p: p >= HEARD && userLangs().has(baseOf(code)) ? p * USER_WEIGHT : p }));
   const sum = weighed.reduce((n, l) => n + l.p, 0);
   const { code, p } = best(weighed);
   const heard = all.filter((l) => LANGS[l.code] && l.p >= HEARD).sort((a, b) => b.p - a.p).map((l) => l.code);
-  return { code, p: p / sum, sure: p / sum >= enough, heard };
+  return { code, p: p / sum, sure: p / sum >= enough, heard, persian };
 }
 
 // { code, p, sure } for the start of a file or a whole recording, or null: all of the speech first, then shorter parts
@@ -387,13 +388,14 @@ const sizeOf = (code) => `${Math.round(MODELS[LANGS[code].model][0])} MB`;
 // The language to write in: one tap or one pick starts it, and nothing is downloaded before that. Undefined when cancelled
 async function confirmLang(j, found) {
   if (stale(j)) return;
-  // in doubt, Persian goes first whenever it was heard
-  const persian = found?.code !== 'fa' && found?.heard?.includes('fa') ? 'fa' : '';
-  const likely = !persian && found?.p >= LIKELY ? found.code : '';
+  // Persian goes first whenever it was heard, even faintly, and in doubt for users who have it
+  const persian = found?.code !== 'fa' && (found?.persian || (!found?.sure && userLangs().has('fa'))) ? 'fa' : '';
+  const top = found?.p >= LIKELY ? found.code : '';
+  const likely = persian ? '' : top;
   const title = !likely ? 'Which language is spoken?' : found.sure ? `This sounds like ${LANGS[likely].name}` : `Is this ${LANGS[likely].name}?`;
   // in doubt, the other languages it heard and the user's own are one tap away too
   const mine = found?.sure ? [] : [...found?.heard || [], ...[...userLangs()].map((base) => BASES[base]?.[0]), ...COMMON.slice(0, 2)];
-  const codes = [...new Set([persian, likely, ...mine])].filter(Boolean).slice(0, 4);
+  const codes = [...new Set([persian, top, ...mine])].filter(Boolean).slice(0, 4);
   for (;;) {
     await offer(title, codes, likely);
     if (stale(j)) return;
