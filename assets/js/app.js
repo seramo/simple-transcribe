@@ -626,7 +626,8 @@ async function record() {
   } finally {
     opening = false;
   }
-  j = newJob('mic', 'Recording', langPick.value);
+  // like 2026-12-29 14-30-05: local time, and safe in a file name
+  j = newJob('mic', 'Recording ' + new Date().toLocaleString('sv').replaceAll(':', '-'), langPick.value);
   j.chunks = [];
   $('#liveBtn').hidden = true;
   view('recording');
@@ -1291,7 +1292,7 @@ function download(blob, ext) {
   job.saved = true;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (job.kind === 'mic' ? 'recording' : job.name.replace(/\.[^.]+$/, '')) + '.' + ext;
+  a.download = job.name.replace(/\.[^.]+$/, '') + '.' + ext;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
