@@ -143,6 +143,7 @@ async function fetchModel(name, onBytes) {
   const hit = await cache?.match('/models/' + name);
   if (hit) return gunzip(await hit.arrayBuffer());
 
+  onBytes?.(0); // shows the download before the first bytes arrive
   let error;
   for (const host of MODEL_HOSTS) {
     const ctrl = new AbortController();
@@ -253,7 +254,13 @@ function onEngine({ data: m, target }) {
 
 const modelPromises = {};
 let wanted; // the model asked for last: only its progress is shown
-const setDownload = (text) => { $('#langNote').textContent = $('#askNote').textContent = text; };
+function setDownload(text, progress) {
+  $('#langNote').textContent = $('#askNote').textContent = text;
+  document.querySelectorAll('.progress.getting').forEach((el) => {
+    el.hidden = progress === undefined;
+    el.firstChild.style.width = (progress || 0) * 100 + '%';
+  });
+}
 function getModel(code) {
   const { model } = LANGS[code];
   const [mb] = MODELS[model];
@@ -264,9 +271,10 @@ function getModel(code) {
     setDownload(text);
     const buf = await fetchModel(model + '.tzf.gz', (got) => {
       if (wanted !== model) return;
-      const text = `Downloading ${nameOf(baseOf(code))}, one time only: ${Math.round(got / 1e6)} of ${Math.round(mb)} MB`;
-      setNote(text, got / 1e6 / mb);
-      setDownload(text);
+      const part = Math.min(0.99, got / 1e6 / mb);
+      const text = `Getting ${nameOf(baseOf(code))} ready, first time only: ${Math.round(part * 100)}% of ${Math.round(mb)} MB`;
+      setNote(mic ? `Keep talking, the text will catch up. ${text}` : text, part);
+      setDownload(text, part);
     });
     await loadEngine();
     const loaded = answer('model ' + model);
@@ -282,7 +290,7 @@ function prepare(code) {
   setDownload('');
   if (!LANGS[code]) return;
   getModel(code).then(
-    () => { if (wanted === LANGS[code].model) $('#langNote').textContent = `${nameOf(baseOf(code))} is ready`; },
+    () => { if (wanted === LANGS[code].model) $('#langNote').textContent = `${nameOf(baseOf(code))} is ready. Record, or choose a file.`; },
     (err) => { if (wanted === LANGS[code].model) toast(err.message); },
   );
 }
@@ -379,32 +387,44 @@ const sizeOf = (code) => `${Math.round(MODELS[LANGS[code].model][0])} MB`;
 // The language to write in: one tap or one pick starts it, and nothing is downloaded before that. Undefined when cancelled
 async function confirmLang(j, found) {
   if (stale(j)) return;
-  const likely = found?.p >= LIKELY ? found.code : '';
+  // in doubt, Persian goes first whenever it was heard
+  const persian = found?.code !== 'fa' && found?.heard?.includes('fa') ? 'fa' : '';
+  const likely = !persian && found?.p >= LIKELY ? found.code : '';
   const title = !likely ? 'Which language is spoken?' : found.sure ? `This sounds like ${LANGS[likely].name}` : `Is this ${LANGS[likely].name}?`;
   // in doubt, the other languages it heard and the user's own are one tap away too
   const mine = found?.sure ? [] : [...found?.heard || [], ...[...userLangs()].map((base) => BASES[base]?.[0]), ...COMMON.slice(0, 2)];
-  await offer(title, [...new Set([likely, ...mine])].filter(Boolean).slice(0, 4), !!likely);
-  if (stale(j)) return;
-  $('#askLang').value = '';
-  view('ask');
-  $(likely ? '#askPicks button' : '#askLang').focus({ preventScroll: true });
-  const code = await answer('lang');
-  if (stale(j)) return;
-  remember(code);
-  view('working');
-  return code;
+  const codes = [...new Set([persian, likely, ...mine])].filter(Boolean).slice(0, 4);
+  for (;;) {
+    await offer(title, codes, likely);
+    if (stale(j)) return;
+    $('#askLang').options[0].text = likely ? 'No, another language' : 'Another language';
+    $('#askLang').value = '';
+    view('ask');
+    $(likely ? '#askPicks button' : '#askLang').focus({ preventScroll: true });
+    const code = await answer('lang');
+    if (stale(j)) return;
+    remember(code);
+    view('working');
+    try {
+      await getModel(code);
+      return code;
+    } catch (err) { // a lost connection must not cost the recording: ask again
+      if (stale(j)) return;
+      toast(err.message);
+    }
+  }
 }
 
-// one button for each language, with the size of what it would download
-async function offer(title, codes, first) {
+// one button for each language
+async function offer(title, codes, likely) {
   const have = await Promise.all(codes.map(haveModel));
   $('#askTitle').textContent = title;
-  $('#askNote').textContent = have.every(Boolean) ? '' : 'A language is downloaded one time only.';
+  $('#askNote').textContent = have.every(Boolean) ? '' : `The first time, a language needs a download of about ${sizeOf(codes[0])}. After that it starts right away.`;
   $('#askPicks').replaceChildren(...codes.map((code, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = first && !i ? 'btn main' : 'btn';
-    b.textContent = LANGS[code].name + (have[i] ? '' : ` · ${sizeOf(code)}`);
+    b.className = likely && !i ? 'btn main' : 'btn';
+    b.textContent = code === likely ? `Yes, ${LANGS[code].name}` : LANGS[code].name;
     b.onclick = () => settle('lang', code);
     return b;
   }));
@@ -520,7 +540,7 @@ function keepAudio(j, pcm) {
 
 function view(name) {
   for (const el of stage.children) el.hidden = el.dataset.view !== name;
-  $('#result').hidden = name === 'empty';
+  $('#result').hidden = name === 'empty' || name === 'ask';
   $('#result').classList.toggle('done', name === 'player');
   document.querySelectorAll('[data-done]').forEach((b) => { b.disabled = name !== 'player'; });
 }
@@ -692,7 +712,7 @@ async function checkLang(j) {
     const have = await haveModel(found.code);
     if (stale(j) || j.stopped) return;
     $('#liveBtn').hidden = have || found.code === j.lang;
-    $('#liveBtn').textContent = `Show live text in ${LANGS[found.code].name} (${sizeOf(found.code)} download)`;
+    $('#liveBtn').textContent = `Is this ${LANGS[found.code].name}? See the text live (first time only: ${sizeOf(found.code)})`;
     if (have && found.code !== j.lang) startSession(j, found.code).catch((err) => fail(j, err));
   } finally {
     j.checking = false;
@@ -1332,7 +1352,7 @@ $('#askLang').onchange = async () => {
   prepare(codes[0]);
 };
 $('#liveBtn').onclick = () => { $('#liveBtn').hidden = true; remember(job.guess.code); startSession(job, job.guess.code).catch((err) => fail(job, err)); };
-$('#newBtn').onclick = () => { if (!mayReplace()) return; reset(); stage.scrollIntoView({ block: 'nearest' }); };
+$('#newBtn').onclick = $('#closeBtn').onclick = () => { if (!mayReplace()) return; reset(); stage.scrollIntoView({ block: 'nearest' }); };
 $('#playBtn').onclick = togglePlay;
 media.onclick = togglePlay;
 $('#speed').onclick = () => {
@@ -1341,9 +1361,18 @@ $('#speed').onclick = () => {
   $('#speed').textContent = next + 'x';
 };
 media.volume = 0.5;
-$('.volume').hidden = media.volume !== 0.5; // iPhones only have their own volume buttons
+$('#volume').hidden = media.volume !== 0.5; // iPhones only let a page mute
 media.volume = 1;
-$('#volume').oninput = (ev) => { media.volume = ev.target.value; };
+$('#volume').oninput = (ev) => { media.volume = ev.target.value; media.muted = false; };
+const silent = () => media.muted || !media.volume;
+$('#muteBtn').onclick = () => {
+  media.muted = !silent();
+  if (!media.volume) media.volume = 1;
+};
+media.addEventListener('volumechange', () => {
+  $('#muteBtn').setAttribute('aria-pressed', silent());
+  $('#volume').value = silent() ? 0 : media.volume;
+});
 $('#volume').onpointerup = (ev) => ev.target.blur(); // gives the keyboard shortcuts back
 $('#ccBtn').onclick = (ev) => {
   captions = !captions;

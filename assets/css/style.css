@@ -572,13 +572,32 @@ select option {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+}
+
+#muteBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .volume svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   fill: var(--dark-muted);
+}
+
+#muteBtn:hover svg {
+  fill: #fff;
+}
+
+#muteBtn[aria-pressed="true"] .i-on,
+#muteBtn[aria-pressed="false"] .i-off {
+  display: none;
 }
 
 .volume input {
@@ -688,6 +707,51 @@ select option {
 
 .btn.main:hover {
   background-color: var(--accent-hover);
+}
+
+/* starts over: stands out from the buttons that work on this text */
+#newBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: #fff;
+}
+
+#newBtn:hover {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+#newBtn svg,
+#closeBtn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#closeBtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--soft);
+  color: var(--ink);
+}
+
+#closeBtn:hover {
+  background-color: var(--ink);
+  color: #fff;
+}
+
+.result:not(.done) :is(#newBtn, #closeBtn) {
+  display: none;
 }
 
 .btn:disabled,
@@ -1110,7 +1174,12 @@ body.dragging .drop {
   }
 
   .name {
-    flex-basis: 100%;
+    flex-basis: calc(100% - 48px);
+    order: -2;
+  }
+
+  #closeBtn {
+    order: -1;
   }
 
   .result-head select {

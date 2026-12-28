@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="assets/css/style.min.css?v=1.0.1">
+<link rel="stylesheet" href="assets/css/style.min.css?v=1.0.2">
 
 <script type="application/ld+json">
 {
@@ -90,6 +90,7 @@
           <button class="filerow" id="fileBtn" type="button"><span>or any audio or video</span><b>Choose file</b></button>
           <label class="langpick">Language <select id="lang" autocomplete="off"></select></label>
           <p class="note" id="langNote"></p>
+          <div class="progress getting" hidden><i></i></div>
         </div>
 
         <div class="recording" data-view="recording" hidden>
@@ -112,6 +113,7 @@
           <div class="picks" id="askPicks"></div>
           <label class="langpick"><select id="askLang" aria-label="Another language" autocomplete="off"></select></label>
           <p class="note" id="askNote"></p>
+          <div class="progress getting" hidden><i></i></div>
           <button class="textbtn" id="askCancel" type="button">Cancel</button>
         </div>
 
@@ -124,10 +126,12 @@
             </button>
             <canvas id="wave" aria-hidden="true"></canvas>
             <span class="time" id="time"></span>
-            <label class="volume" title="Volume">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9zM15.5 8.2v7.6a4.2 4.2 0 0 0 0-7.6z"/></svg>
-              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" autocomplete="off">
-            </label>
+            <div class="volume">
+              <button id="muteBtn" type="button" aria-label="Mute" aria-pressed="false" title="Mute">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9z"/><path class="i-on" d="M15.5 8.2v7.6a4.2 4.2 0 0 0 0-7.6z"/><path class="i-off" d="m15.4 10.4 1.2-1.2 2 2 2-2 1.2 1.2-2 2 2 2-1.2 1.2-2-2-2 2-1.2-1.2 2-2z"/></svg>
+              </button>
+              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" title="Volume" autocomplete="off">
+            </div>
             <button class="speed" id="ccBtn" type="button" aria-pressed="true" title="Subtitles on the video" hidden>CC</button>
             <button class="speed" id="speed" type="button" title="Playback speed">1x</button>
           </div>
@@ -139,7 +143,8 @@
           <p class="name" id="name" dir="auto"></p>
           <select id="relang" aria-label="Language of the recording" title="Wrong language? Pick another one" autocomplete="off" data-done></select>
           <button class="btn" id="timesBtn" type="button" aria-pressed="false">Timestamps</button>
-          <button class="btn" id="newBtn" type="button" data-done>New</button>
+          <button class="btn" id="newBtn" type="button" data-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>New</button>
+          <button class="btn" id="closeBtn" type="button" title="Close" aria-label="Close" data-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
         </div>
         <div class="text" id="text" tabindex="0"></div>
         <div class="result-foot">
@@ -147,7 +152,7 @@
           <button class="btn" id="saveAudio" type="button" data-done hidden>Save audio</button>
           <div class="dl">Download
             <button class="btn" type="button" data-format="txt" data-done>TXT</button>
-            <button class="btn" type="button" data-format="srt" data-done title="Subtitles with times, for any video player">SRT subtitles</button>
+            <button class="btn" type="button" data-format="srt" data-done title="Subtitles with times, for any video player">SRT</button>
             <button class="btn" type="button" data-format="vtt" data-done>VTT</button>
           </div>
         </div>
@@ -245,6 +250,6 @@
 <div class="drop" id="drop" aria-hidden="true"><span>Drop to transcribe</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/app.min.js?v=1.0.1" defer></script>
+<script src="assets/js/app.min.js?v=1.0.2" defer></script>
 </body>
 </html>
