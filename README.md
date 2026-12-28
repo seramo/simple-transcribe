@@ -1,6 +1,6 @@
 # Simple Transcribe
 
-Turn voice, audio and video into text in your browser. No install, no upload.
+Turn voice, audio and video into text in your browser, for free. No install, no upload, no sign-up.
 
 https://simpletranscribe.org
 

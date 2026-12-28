@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcribe Audio to Text Free Online | Simple Transcribe</title>
+<meta name="description" content="Transcribe audio and video to text or SRT subtitles, free, in 73 languages. Runs in your browser on Telegram's TinyASR model. No upload, no sign-up.">
+<link rel="canonical" href="https://simpletranscribe.org/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/img/favicon-32x32.png?v=1.0.0" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon-96x96.png?v=1.0.0" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/img/web-app-manifest-192x192.png?v=1.0.0" type="image/png" sizes="192x192">
+<link rel="shortcut icon" href="/favicon.ico?v=1.0.0">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=1.0.0">
+<meta name="apple-mobile-web-app-title" content="Simple Transcribe">
+<link rel="manifest" href="/site.webmanifest?v=1.0.0">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simple Transcribe">
+<meta property="og:url" content="https://simpletranscribe.org/">
+<meta property="og:title" content="Transcribe Audio to Text Free - Simple Transcribe">
+<meta property="og:description" content="Record your voice or open any audio or video file and get the text, free. More than 70 languages. Your files never leave your device.">
+<meta property="og:image" content="https://simpletranscribe.org/assets/img/og.png?v=1.0.0">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="assets/css/style.min.css?v=1.0.0">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Simple Transcribe",
+      "url": "https://simpletranscribe.org/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS, Linux, Android, iOS",
+      "browserRequirements": "Requires a modern web browser",
+      "description": "Free online transcriber that turns voice recordings, audio files and videos into text in the browser without uploading them. Runs on TinyASR, the open-source speech model by Telegram. Supports 73 languages and TXT, SRT and VTT download.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Simple Transcribe free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free, with no account, no time limit and nothing to install." } },
+        { "@type": "Question", "name": "Are my recordings uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "No. The speech model runs inside your browser, so your voice and files never leave your device." } },
+        { "@type": "Question", "name": "How do I convert an MP3 file to text?", "acceptedAnswer": { "@type": "Answer", "text": "Click Choose file and pick the MP3, or drop it on the page. The language is found for you and the text appears as it is written." } },
+        { "@type": "Question", "name": "Can I transcribe a video or get its subtitles?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open an MP4, MKV, MOV, WebM or AVI video. You get the text, see it as subtitles on the video, and can download an SRT or VTT file." } },
+        { "@type": "Question", "name": "How do I transcribe a Telegram voice message?", "acceptedAnswer": { "@type": "Answer", "text": "Save the voice message from Telegram as a file, then open it here. It is an OGG file and works as it is." } },
+        { "@type": "Question", "name": "Which speech model does it use?", "acceptedAnswer": { "@type": "Answer", "text": "TinyASR, the open-source speech recognition model by Telegram. It does best with clear speech, so read important text again if there is noise or music." } },
+        { "@type": "Question", "name": "Why does it download something the first time?", "acceptedAnswer": { "@type": "Answer", "text": "That is the speech model for your language, about 35 MB. Your browser keeps it, so next time it starts right away, even offline." } },
+        { "@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It works in modern browsers on Windows, Mac, Linux, Android and iPhone." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="logo" href="/" aria-label="Simple Transcribe home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M13.55 9.79c.6-.2 1 .4.6.9-1 1.2-1.6 2.3-1.8 3.5a4.1 4.1 0 1 1-5.2 4c0-4.4 2.2-7.4 6.4-8.4zM23.05 9.79c.6-.2 1 .4.6.9-1 1.2-1.6 2.3-1.8 3.5a4.1 4.1 0 1 1-5.2 4c0-4.4 2.2-7.4 6.4-8.4z" fill="#fff"/></svg>
+    <span>simple<b>transcribe</b></span>
+  </a>
+  <nav aria-label="Main">
+    <a class="nav-feat" href="#features">Features</a>
+    <a class="nav-fmt" href="#formats">Formats</a>
+    <a href="#faq">FAQ</a>
+    <a class="gh" href="https://github.com/seramo/simple-transcribe" target="_blank" rel="noopener" title="Simple Transcribe on GitHub" aria-label="Simple Transcribe on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>
+    </a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Transcribe Audio to Text <span>for Free</span></h1>
+    <p class="lead">Record your voice, or open any audio or video file, and get text or subtitles.<br>100% free. No upload, no sign-up, no limits.</p>
+
+    <div class="app">
+      <div class="stage" id="stage">
+        <div class="empty" data-view="empty">
+          <button class="big" id="recordBtn" type="button">
+            <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.9V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.1a7 7 0 0 0 6-6.9z"/></svg></span>
+            Record voice
+          </button>
+          <button class="filerow" id="fileBtn" type="button"><span>or any audio or video</span><b>Choose file</b></button>
+          <label class="langpick">Language <select id="lang" autocomplete="off"></select></label>
+        </div>
+
+        <div class="recording" data-view="recording" hidden>
+          <p class="timer" id="timer">0:00</p>
+          <canvas id="level" aria-hidden="true"></canvas>
+          <button class="stop" id="stopBtn" type="button">Stop</button>
+          <p class="note" role="status"></p>
+        </div>
+
+        <div class="working" data-view="working" hidden>
+          <b id="workTitle"></b>
+          <div class="progress wait" id="progress"><i></i></div>
+          <p class="note" role="status"></p>
+          <button class="textbtn" id="cancelBtn" type="button">Cancel</button>
+        </div>
+
+        <div data-view="player" hidden>
+          <video id="media" playsinline hidden></video>
+          <div class="controls">
+            <button class="playbtn" id="playBtn" type="button" aria-label="Play or pause">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13c0 .8.9 1.3 1.6.8l10-6.5c.6-.4.6-1.2 0-1.6l-10-6.5C7.9 4.2 7 4.7 7 5.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            </button>
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <span class="time" id="time"></span>
+            <button class="speed" id="ccBtn" type="button" aria-pressed="true" title="Subtitles on the video" hidden>CC</button>
+            <button class="speed" id="speed" type="button" title="Playback speed">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="result" id="result" aria-label="Transcript" hidden>
+        <div class="result-head">
+          <p class="name" id="name" dir="auto"></p>
+          <select id="relang" aria-label="Language of the recording" title="Wrong language? Pick another one" autocomplete="off" data-done></select>
+          <button class="btn" id="timesBtn" type="button" aria-pressed="false">Timestamps</button>
+          <button class="btn" id="newBtn" type="button" data-done>New</button>
+        </div>
+        <div class="text" id="text" tabindex="0"></div>
+        <div class="result-foot">
+          <button class="btn main" id="copyBtn" type="button" data-done>Copy text</button>
+          <button class="btn" id="saveAudio" type="button" data-done hidden>Save audio</button>
+          <div class="dl">Download
+            <button class="btn" type="button" data-format="txt" data-done>TXT</button>
+            <button class="btn" type="button" data-format="srt" data-done title="Subtitles with times, for any video player">SRT subtitles</button>
+            <button class="btn" type="button" data-format="vtt" data-done>VTT</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="private">Your voice and files stay on your device. Nothing is uploaded.<br>Powered by <a href="#model">Telegram's TinyASR</a></p>
+
+    <input type="file" id="fileInput" accept="audio/*,video/*,.mkv,.mov,.avi,.ts,.wmv,.flv,.wma,.amr,.ogg,.oga,.opus" hidden>
+  </section>
+
+  <section class="wrap" aria-labelledby="how">
+    <h2 id="how">How to transcribe audio to text</h2>
+    <ol class="steps">
+      <li><b>Record or open a file</b><span>Speak into your microphone, or pick any audio or video file.</span></li>
+      <li><b>Watch the text appear</b><span>The language is found for you. Nothing to set up.</span></li>
+      <li><b>Copy or download</b><span>Take it as plain text, or as SRT and VTT subtitles.</span></li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="features" aria-labelledby="feat">
+    <h2 id="feat">A free, simple transcriber with everything you need</h2>
+    <ul class="grid">
+      <li><h3>Private by design</h3><p>The speech model runs in your browser. Nothing is uploaded, ever.</p></li>
+      <li><h3>Live text</h3><p>Words appear while you speak, then get polished when you stop.</p></li>
+      <li><h3>Any file</h3><p>Audio or video, short or hours long. If it has speech, open it.</p></li>
+      <li><h3>Finds the language</h3><p>It listens first and picks the language. You can choose it too.</p></li>
+      <li><h3>Click to listen</h3><p>Click a word and hear that exact moment. Great for checking.</p></li>
+      <li><h3>Video subtitles</h3><p>Open a video, see the subtitles on it, and save them as SRT or VTT.</p></li>
+      <li><h3>Punctuation</h3><p>Sentences, commas and paragraphs are written for you.</p></li>
+      <li><h3>Works offline</h3><p>After the first use of a language, no internet is needed.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="formats" aria-labelledby="fmt">
+    <h2 id="fmt">Supported formats and languages</h2>
+    <p class="sub">Voice messages, meetings, lectures, podcasts or films. Open them as they are, no converter needed.</p>
+    <dl class="formats">
+      <div><dt>Audio</dt><dd>MP3, M4A, WAV, OGG, Opus, FLAC, AAC, WMA, AMR, AC3</dd></div>
+      <div><dt>Video</dt><dd>MP4, MKV, MOV, WebM, AVI, WMV, FLV, 3GP, TS, MPEG</dd></div>
+      <div><dt>Download as</dt><dd>TXT, SRT, VTT</dd></div>
+      <div><dt>Languages</dt><dd>Afrikaans, Albanian, Amharic, Arabic, Armenian, Assamese, Azerbaijani, Bashkir, Belarusian, Bengali, Bosnian, Bulgarian, Burmese, Cantonese, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Georgian, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Khmer, Korean, Kurdish, Kyrgyz, Lao, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Marathi, Mongolian, Norwegian, Odia, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Serbian, Sinhala, Slovak, Slovenian, Spanish, Swedish, Tajik, Tamil, Tatar, Telugu, Thai, Turkish, Turkmen, Ukrainian, Urdu, Uzbek, Vietnamese</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="model" aria-labelledby="mdl">
+    <h2 id="mdl">Powered by Telegram's TinyASR</h2>
+    <p class="sub">TinyASR is the speech recognition model Telegram released as open source in December 2026. It is small enough to run in your browser, so your audio needs no server.</p>
+    <dl class="formats">
+      <div><dt>Used in</dt><dd>Telegram for Android, and here</dd></div>
+      <div><dt>Size</dt><dd>About 35 MB per language, downloaded once</dd></div>
+      <div><dt>Accuracy</dt><dd>7.8% word errors in English on the FLEURS test. Whisper Base by OpenAI has 11.7%.</dd></div>
+      <div><dt>Source</dt><dd><a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener">Hugging Face</a>, <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">GitHub</a></dd></div>
+    </dl>
+    <p class="fine">Simple Transcribe is an independent project, not made or endorsed by Telegram.</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="keys">
+    <h2 id="keys">Keyboard shortcuts</h2>
+    <ul class="keys">
+      <li><kbd>R</kbd> Record / stop</li>
+      <li><kbd>O</kbd> Open a file</li>
+      <li><kbd>Space</kbd> Play / pause</li>
+      <li><kbd>Left</kbd><kbd>Right</kbd> Seek 5 seconds</li>
+      <li><kbd>C</kbd> Copy text</li>
+      <li><kbd>T</kbd> Timestamps</li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="faq" aria-labelledby="faqh">
+    <h2 id="faqh">Frequently asked questions</h2>
+    <div class="faq">
+      <details><summary>Is Simple Transcribe free?</summary><p>Yes. It is free, with no account, no time limit and nothing to install.</p></details>
+      <details><summary>Are my recordings uploaded?</summary><p>No. The speech model runs inside your browser, so your voice and files never leave your device.</p></details>
+      <details><summary>How do I convert an MP3 file to text?</summary><p>Click Choose file and pick the MP3, or drop it on the page. The language is found for you and the text appears as it is written.</p></details>
+      <details><summary>Can I transcribe a video or get its subtitles?</summary><p>Yes. Open an MP4, MKV, MOV, WebM or AVI video. You get the text, see it as subtitles on the video, and can download an SRT or VTT file.</p></details>
+      <details><summary>How do I transcribe a Telegram voice message?</summary><p>Save the voice message from Telegram as a file, then open it here. It is an OGG file and works as it is.</p></details>
+      <details><summary>Which speech model does it use?</summary><p>TinyASR, the open-source speech recognition model by Telegram. It does best with clear speech, so read important text again if there is noise or music.</p></details>
+      <details><summary>Why does it download something the first time?</summary><p>That is the speech model for your language, about 35 MB. Your browser keeps it, so next time it starts right away, even offline.</p></details>
+      <details><summary>Does it work on my phone?</summary><p>Yes. It works in modern browsers on Windows, Mac, Linux, Android and iPhone.</p></details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <a class="logo" href="/" aria-label="Simple Transcribe home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M13.55 9.79c.6-.2 1 .4.6.9-1 1.2-1.6 2.3-1.8 3.5a4.1 4.1 0 1 1-5.2 4c0-4.4 2.2-7.4 6.4-8.4zM23.05 9.79c.6-.2 1 .4.6.9-1 1.2-1.6 2.3-1.8 3.5a4.1 4.1 0 1 1-5.2 4c0-4.4 2.2-7.4 6.4-8.4z" fill="#fff"/></svg>
+    <span>simple<b>transcribe</b></span>
+  </a>
+  <p>Free online transcriber for people who just want the text.</p>
+  <p class="copy">2026 simpletranscribe.org</p>
+</footer>
+
+<div class="drop" id="drop" aria-hidden="true"><span>Drop to transcribe</span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/app.min.js?v=1.0.0" defer></script>
+</body>
+</html>
