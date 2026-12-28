@@ -725,32 +725,13 @@ select option {
   background-color: var(--accent);
 }
 
-#newBtn svg,
-#closeBtn svg {
+#newBtn svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
 }
 
-#closeBtn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background-color: var(--soft);
-  color: var(--ink);
-}
-
-#closeBtn:hover {
-  background-color: var(--ink);
-  color: #fff;
-}
-
-.result:not(.done) :is(#newBtn, #closeBtn) {
+.result:not(.done) #newBtn {
   display: none;
 }
 
@@ -1174,12 +1155,7 @@ body.dragging .drop {
   }
 
   .name {
-    flex-basis: calc(100% - 48px);
-    order: -2;
-  }
-
-  #closeBtn {
-    order: -1;
+    flex-basis: 100%;
   }
 
   .result-head select {

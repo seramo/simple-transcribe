@@ -1354,7 +1354,7 @@ $('#askLang').onchange = async () => {
   prepare(codes[0]);
 };
 $('#liveBtn').onclick = () => { $('#liveBtn').hidden = true; remember(job.guess.code); startSession(job, job.guess.code).catch((err) => fail(job, err)); };
-$('#newBtn').onclick = $('#closeBtn').onclick = () => { if (!mayReplace()) return; reset(); stage.scrollIntoView({ block: 'nearest' }); };
+$('#newBtn').onclick = () => { if (!mayReplace()) return; reset(); stage.scrollIntoView({ block: 'nearest' }); };
 $('#playBtn').onclick = togglePlay;
 media.onclick = togglePlay;
 $('#speed').onclick = () => {
