@@ -322,6 +322,8 @@ h2 {
 
 .langpick {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 8px;
   font-size: .9375rem;
@@ -348,6 +350,11 @@ select {
 
 .langpick select:hover {
   border-color: var(--dark-muted);
+}
+
+select optgroup {
+  background: #fff;
+  color: var(--muted);
 }
 
 select option {
@@ -464,6 +471,31 @@ select option {
   text-underline-offset: 3px;
 }
 
+#askTitle {
+  white-space: normal;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.picks .btn {
+  min-height: 44px;
+}
+
+.picks .btn:not(.main) {
+  border-color: var(--dark-line);
+  background: var(--dark-2);
+  color: #fff;
+}
+
+.picks .btn:not(.main):hover {
+  border-color: var(--dark-muted);
+}
+
 /* playback */
 #media {
   display: block;
@@ -534,6 +566,26 @@ select option {
   background: none;
   color: #fff;
   font-weight: 600;
+}
+
+.volume {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.volume svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--dark-muted);
+}
+
+.volume input {
+  width: 72px;
+  margin: 0;
+  accent-color: var(--mint);
+  cursor: pointer;
 }
 
 #ccBtn[aria-pressed="true"] {
@@ -1037,8 +1089,16 @@ body.dragging .drop {
 
   .controls {
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     padding: 14px;
+  }
+
+  .controls .speed {
+    min-width: 44px;
+  }
+
+  .volume input {
+    width: 44px;
   }
 
   #wave {

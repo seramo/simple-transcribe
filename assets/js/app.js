@@ -19,7 +19,7 @@ const MODEL_HOSTS = [
 const MODELS = {
   'en-ru-uk': [33.4, 'en ru uk'],
   'en-es-it-pt': [32.2, 'es it pt'],
-  uz: [34.2, 'uz-Latn uz-Cyrl'],
+  uz: [34.2, 'uz-Latn uz-Latin-Russian uz-Cyrl'],
   fa: [35.8, 'fa'],
   'en-km': [30.1, 'km'],
   ar: [31.3, 'ar ar-EG ar-Levantine ar-Gulf ar-IQ ar-MA ar-DZ ar-TN ar-LY ar-SD ar-YE ar-MR'],
@@ -27,13 +27,13 @@ const MODELS = {
   'fr-de': [32.3, 'fr de'],
   zh: [37.2, 'zh-Hans zh-Hant'],
   'tr-az': [31.3, 'tr az'],
-  'hi-mr-ur': [31.8, 'hi mr ur'],
+  'hi-mr-ur': [31.8, 'hi hi-Deva mr mr-Deva ur'],
   'pl-cs-sk': [31.8, 'pl cs sk'],
   'bg-sr-hr-bs-sl-mk': [36.8, 'bg sr sr_latn hr bs sl mk'],
   ko: [37.8, 'ko'],
   vi: [36.8, 'vi'],
   'nl-sv-no-da-is-af': [38.3, 'nl sv no-Bokmål no-Nynorsk da is af'],
-  ja: [38.8, 'ja'],
+  ja: [38.8, 'ja ja-Hira ja-Kana'],
   he: [37.8, 'he'],
   'kk-ky': [37.8, 'kk ky'],
   'th-lo': [36.8, 'th lo'],
@@ -56,22 +56,27 @@ const MODELS = {
   be: [36.8, 'be'],
 };
 const VARIANTS = {
-  'uz-Latn': 'Uzbek (Latin)', 'uz-Cyrl': 'Uzbek (Cyrillic)',
+  'uz-Latn': 'Uzbek (Latin)', 'uz-Latin-Russian': 'Uzbek (Latin, Russian)', 'uz-Cyrl': 'Uzbek (Cyrillic)',
+  'hi-Deva': 'Hindi (Devanagari only)', 'mr-Deva': 'Marathi (Devanagari only)', 'ja-Hira': 'Japanese (Hiragana)', 'ja-Kana': 'Japanese (Katakana)',
   ar: 'Arabic', 'ar-EG': 'Arabic (Egypt)', 'ar-Levantine': 'Arabic (Levantine)', 'ar-Gulf': 'Arabic (Gulf)', 'ar-IQ': 'Arabic (Iraq)',
   'ar-MA': 'Arabic (Morocco)', 'ar-DZ': 'Arabic (Algeria)', 'ar-TN': 'Arabic (Tunisia)', 'ar-LY': 'Arabic (Libya)', 'ar-SD': 'Arabic (Sudan)',
   'ar-YE': 'Arabic (Yemen)', 'ar-MR': 'Arabic (Mauritania)',
   'zh-Hans': 'Chinese (Simplified)', 'zh-Hant': 'Chinese (Traditional)', yue: 'Cantonese',
-  sr: 'Serbian (Cyrillic)', sr_latn: 'Serbian (Latin)', 'no-Bokmål': 'Norwegian', 'no-Nynorsk': 'Norwegian (Nynorsk)',
+  sr: 'Serbian (Cyrillic)', sr_latn: 'Serbian (Latin)', 'no-Bokmål': 'Norwegian (Bokmål)', 'no-Nynorsk': 'Norwegian (Nynorsk)',
   'ku-Kurmanji': 'Kurdish (Kurmanji)', 'ku-Sorani': 'Kurdish (Sorani)',
 };
 // what the language detector calls some of them
-const DETECTED = { uz: 'uz-Latn', zh: 'zh-Hans', no: 'no-Bokmål', nn: 'no-Nynorsk', ku: 'ku-Kurmanji', kmr: 'ku-Kurmanji', ckb: 'ku-Sorani' };
+const DETECTED = { uz: 'uz-Latn', zh: 'zh-Hans', no: 'no-Bokmål', nb: 'no-Bokmål', nn: 'no-Nynorsk', ku: 'ku-Kurmanji', kmr: 'ku-Kurmanji', ckb: 'ku-Sorani' };
 
 const names = new Intl.DisplayNames(['en'], { type: 'language' });
+const nameOf = (code) => ({ ba: 'Bashkir', bn: 'Bengali' })[code] || names.of(code); // Chrome has no name for ba
 const LANGS = {}; // code: { name, model }
 for (const [model, [, codes]] of Object.entries(MODELS)) {
-  for (const code of codes.split(' ')) LANGS[code] = { model, name: VARIANTS[code] || names.of(code) };
+  for (const code of codes.split(' ')) LANGS[code] = { model, name: VARIANTS[code] || nameOf(code) };
 }
+const baseOf = (code) => code.split(/[-_]/)[0];
+const BASES = {}; // language: its codes, like ar: ['ar', 'ar-EG', ...]
+for (const code of Object.keys(LANGS)) (BASES[baseOf(code)] ||= []).push(code);
 const isRtl = (code) => /^(fa|ar|he|ur|ku-Sorani)/.test(code || '');
 
 // ---------- helpers ----------
@@ -222,7 +227,9 @@ function loadDetector() {
 function warmUp() {
   warmUp = () => {};
   loadEngine().catch(() => {}); // a real use retries and shows any error
-  if ($('#lang').value === 'auto') loadDetector().catch(() => {});
+  const code = langPick.value;
+  if (code === 'auto') loadDetector().catch(() => {});
+  else haveModel(code).then((have) => have && getModel(code)).catch(() => {});
 }
 
 function onEngine({ data: m, target }) {
@@ -245,19 +252,39 @@ function onEngine({ data: m, target }) {
 // ---------- speech models ----------
 
 const modelPromises = {};
+let wanted; // the model asked for last: only its progress is shown
+const setDownload = (text) => { $('#langNote').textContent = $('#askNote').textContent = text; };
 function getModel(code) {
   const { model } = LANGS[code];
   const [mb] = MODELS[model];
+  wanted = model;
   modelPromises[model] ||= (async () => {
+    const text = `Getting ${nameOf(baseOf(code))} ready...`;
+    setNote(text);
+    setDownload(text);
     const buf = await fetchModel(model + '.tzf.gz', (got) => {
-      setNote(`Downloading the ${LANGS[code].name} model, one time only: ${Math.round(got / 1e6)} of ${Math.round(mb)} MB`, got / 1e6 / mb);
+      if (wanted !== model) return;
+      const text = `Downloading ${nameOf(baseOf(code))}, one time only: ${Math.round(got / 1e6)} of ${Math.round(mb)} MB`;
+      setNote(text, got / 1e6 / mb);
+      setDownload(text);
     });
     await loadEngine();
     const loaded = answer('model ' + model);
     engine.postMessage({ type: 'model', name: model, buf }, [buf]);
     await loaded;
-  })().catch((err) => { delete modelPromises[model]; throw err; });
+  })().catch((err) => { delete modelPromises[model]; throw err; }).finally(() => { if (wanted === model) setDownload(''); });
   return modelPromises[model];
+}
+
+// gets a language ready as soon as it is picked
+function prepare(code) {
+  wanted = null;
+  setDownload('');
+  if (!LANGS[code]) return;
+  getModel(code).then(
+    () => { if (wanted === LANGS[code].model) $('#langNote').textContent = `${nameOf(baseOf(code))} is ready`; },
+    (err) => { if (wanted === LANGS[code].model) toast(err.message); },
+  );
 }
 
 // ---------- language detection ----------
@@ -278,7 +305,7 @@ function speechOnly(a) {
     db[f] = 10 * Math.log10(e / hop + 1e-12);
   }
   const floor = db.slice().sort()[Math.floor(n * 0.1)];
-  const level = Math.max(Math.min(floor + 12, -30), -55);
+  const level = Math.max(floor + 12, -55);
   const pad = 7;
   const keep = new Uint8Array(n);
   for (let f = 0; f < n; f++) if (db[f] > level) keep.fill(1, Math.max(0, f - pad), Math.min(n, f + pad + 1));
@@ -288,30 +315,158 @@ function speechOnly(a) {
   return out;
 }
 
+// The languages of the user's system, and the main one of their country by time zone. Only read when the detector is
+// in doubt: asking for every country takes about 0.1 s.
+let known;
+function userLangs() {
+  if (known) return known;
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const zonesOf = (country) => country.getTimeZones?.() ?? country.timeZones;
+  let home = 'fa'; // Tehran is known also to browsers that cannot list time zones
+  if (timeZone !== 'Asia/Tehran') {
+    const country = abc.flatMap((a) => abc.map((b) => new Intl.Locale(`und-${a}${b}`))).find((c) => zonesOf(c)?.includes(timeZone));
+    home = /^(HK|MO)$/.test(country?.region) ? 'yue' : country?.maximize().language;
+  }
+  const bases = [home, ...navigator.languages.map(baseOf)].filter(Boolean);
+  known = new Set(bases.map((base) => baseOf(DETECTED[base] || base)));
+  return known;
+}
+
+// In doubt, the user's languages count this much more, if they were heard at all. On 111 FLEURS clips cut to 2 s, sure
+// and right answers went from 44 to 61, with no new sure mistakes in other languages; from 5 up there were some.
+const USER_WEIGHT = 3;
+const HEARD = 0.1;
+
 let probeId = 0;
-// { code, p } of the likeliest language that has a model, or null
-async function detect(speech) {
+// { code, p, sure, heard } of the likeliest language that has a model, or null; heard: in doubt, all it could be
+async function detect(speech, enough) {
   await loadDetector();
   const id = ++probeId;
   const reply = answer('probs ' + id);
   detector.postMessage({ type: 'detect', id, pcm: speech.slice(0, 30 * RATE) });
   const probs = await reply;
-  if (!probs) return null;
-  let best = null;
-  probs.forEach((p, i) => {
-    const code = DETECTED[detectable[i]] || detectable[i];
-    if (LANGS[code] && (!best || p > best.p)) best = { code, p };
-  });
-  return best;
+  return probs && likeliest([...probs].map((p, i) => ({ code: DETECTED[detectable[i]] || detectable[i], p })), enough);
 }
 
-// where auto-detect falls back to: the last language used, then the browser's
-function lastLang() {
-  const saved = store.get('lang');
-  if (LANGS[saved]) return saved;
-  const ui = (navigator.language || 'en').split('-')[0];
-  const code = DETECTED[ui] || ui;
-  return LANGS[code] ? code : 'en';
+function likeliest(all, enough) {
+  const best = (list) => list.reduce((a, b) => (LANGS[b.code] && !(a?.p >= b.p) ? b : a), null);
+  const top = best(all);
+  if (!top || top.p >= enough) return top && { ...top, sure: true };
+  const weighed = all.map(({ code, p }) => ({ code, p: p >= HEARD && userLangs().has(baseOf(code)) ? p * USER_WEIGHT : p }));
+  const sum = weighed.reduce((n, l) => n + l.p, 0);
+  const { code, p } = best(weighed);
+  const heard = all.filter((l) => LANGS[l.code] && l.p >= HEARD).sort((a, b) => b.p - a.p).map((l) => l.code);
+  return { code, p: p / sum, sure: p / sum >= enough, heard };
+}
+
+// { code, p, sure } for the start of a file or a whole recording, or null: all of the speech first, then shorter parts
+async function identify(speech) {
+  if (speech.length < RATE / 2) return null;
+  let first = null;
+  for (const [sec, sure] of [[30, 0.6], ...[...CHECKS].reverse()]) {
+    if (sec < 30 && speech.length < sec * RATE) continue;
+    const found = await detect(speech.subarray(0, sec * RATE), sure);
+    if (found?.sure) return found;
+    first ||= found;
+  }
+  return first;
+}
+
+const haveModel = async (code) => !!modelPromises[LANGS[code].model] || isCached(LANGS[code].model + '.tzf.gz');
+const sizeOf = (code) => `${Math.round(MODELS[LANGS[code].model][0])} MB`;
+
+// The language to write in: one tap or one pick starts it, and nothing is downloaded before that. Undefined when cancelled
+async function confirmLang(j, found) {
+  if (stale(j)) return;
+  const likely = found?.p >= LIKELY ? found.code : '';
+  const title = !likely ? 'Which language is spoken?' : found.sure ? `This sounds like ${LANGS[likely].name}` : `Is this ${LANGS[likely].name}?`;
+  // in doubt, the other languages it heard and the user's own are one tap away too
+  const mine = found?.sure ? [] : [...found?.heard || [], ...[...userLangs()].map((base) => BASES[base]?.[0]), ...COMMON.slice(0, 2)];
+  await offer(title, [...new Set([likely, ...mine])].filter(Boolean).slice(0, 4), !!likely);
+  if (stale(j)) return;
+  $('#askLang').value = '';
+  view('ask');
+  $(likely ? '#askPicks button' : '#askLang').focus({ preventScroll: true });
+  const code = await answer('lang');
+  if (stale(j)) return;
+  remember(code);
+  view('working');
+  return code;
+}
+
+// one button for each language, with the size of what it would download
+async function offer(title, codes, first) {
+  const have = await Promise.all(codes.map(haveModel));
+  $('#askTitle').textContent = title;
+  $('#askNote').textContent = have.every(Boolean) ? '' : 'A language is downloaded one time only.';
+  $('#askPicks').replaceChildren(...codes.map((code, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = first && !i ? 'btn main' : 'btn';
+    b.textContent = LANGS[code].name + (have[i] ? '' : ` · ${sizeOf(code)}`);
+    b.onclick = () => settle('lang', code);
+    return b;
+  }));
+}
+
+// ---------- language pickers ----------
+
+const COMMON = ['en', 'fa', 'ar', 'zh', 'fr', 'de', 'hi', 'pt', 'ru', 'es', 'tr']; // on top: these two, then by name
+
+// one entry per language
+function fillLangs(sel, empty) {
+  const group = (label, bases) => {
+    const el = document.createElement('optgroup');
+    el.label = label;
+    el.append(...bases.map((base) => new Option(nameOf(base), base)));
+    return el;
+  };
+  const others = Object.keys(BASES).filter((base) => !COMMON.includes(base)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  sel.append(empty, group('Common', COMMON), group('Other languages, A to Z', others));
+  // A pick starts right away, so keys open the list first: on a closed one, each arrow key would be a pick
+  sel.onkeydown = (ev) => {
+    if (!/^(Arrow.*|Home|End|Page.*|\S)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    try {
+      if (sel.matches(':open')) return;
+      sel.showPicker();
+      ev.preventDefault();
+    } catch { /* older browsers */ }
+  };
+}
+
+const kindOf = (code) => LANGS[code].name.match(/\((.+)\)/)?.[1] || 'Standard';
+
+// A second list shows up beside it for a language with dialects or scripts
+function picker(sel, empty) {
+  const kind = sel.cloneNode();
+  kind.removeAttribute('id');
+  kind.title = kind.ariaLabel = 'Dialect or script';
+  kind.hidden = true;
+  sel.after(kind);
+  fillLangs(sel, empty);
+  const pick = {
+    get value() { return kind.hidden ? sel.value : kind.value; },
+    set value(code) {
+      sel.value = baseOf(code);
+      const codes = BASES[sel.value] || [];
+      kind.hidden = codes.length < 2;
+      kind.replaceChildren(...codes.map((c) => new Option(kindOf(c), c)));
+      if (!kind.hidden) kind.value = code;
+    },
+  };
+  sel.onchange = () => { pick.value = BASES[sel.value]?.[0] || sel.value; pick.onchange(); };
+  kind.onchange = () => pick.onchange();
+  return pick;
+}
+const langPick = picker($('#lang'), new Option('Auto-detect', 'auto'));
+const relangPick = picker($('#relang'), new Option('Auto-detect', 'auto'));
+fillLangs($('#askLang'), new Option('Another language', ''));
+
+// what the user agreed to or picked is selected on the next visit too
+function remember(code) {
+  langPick.value = code;
+  store.set('picked', code);
 }
 
 // ---------- jobs ----------
@@ -324,12 +479,13 @@ function newJob(kind, name, lang) {
   stopPlayback();
   engine?.postMessage({ type: 'abort' });
   settle('pushed', 0);
+  settle('lang');
   job = {
     id: ++jobId, kind, name, lang: lang === 'auto' ? null : lang, auto: lang === 'auto',
     words: [], open: [], tail: [], peaks: [], parts: [], samples: 0, done: false,
   };
   $('#name').textContent = name;
-  $('#relang').value = job.lang || 'auto';
+  relangPick.value = job.lang || 'auto';
   document.title = name + ' - Simple Transcribe';
   renderAll();
   return job;
@@ -338,13 +494,12 @@ function newJob(kind, name, lang) {
 const stale = (j) => j !== job;
 
 // a finished recording exists only here, until its text or sound is saved
-const unsaved = () => job?.kind === 'mic' && job.done && job.words.length > 0 && !job.saved;
+const unsaved = () => job?.kind === 'mic' && !job.saved && (job.done ? job.words.length > 0 : job.stopped);
 const mayReplace = () => !unsaved() || confirm('Your recording is not saved. Start over anyway?');
 
 function setLang(j, code) {
   j.lang = code;
-  if (j.auto) store.set('lang', code);
-  $('#relang').value = code;
+  relangPick.value = code;
   textEl.dir = isRtl(code) ? 'rtl' : 'ltr';
   textEl.lang = code.split(/[-_]/)[0];
 }
@@ -371,7 +526,7 @@ function view(name) {
 }
 
 function setNote(text, progress) {
-  document.querySelectorAll('.note').forEach((el) => { el.textContent = text; });
+  document.querySelectorAll('.note[role]').forEach((el) => { el.textContent = text; });
   $('#progress').classList.toggle('wait', progress === undefined);
   $('#progress i').style.width = progress === undefined ? '' : Math.min(100, progress * 100) + '%';
 }
@@ -389,6 +544,7 @@ function reset() {
   stopPlayback();
   engine?.postMessage({ type: 'abort' });
   settle('pushed', 0);
+  settle('lang');
   job = null;
   document.title = pageTitle;
   view('empty');
@@ -448,8 +604,9 @@ async function record() {
   } finally {
     opening = false;
   }
-  j = newJob('mic', 'Recording', $('#lang').value);
+  j = newJob('mic', 'Recording', langPick.value);
   j.chunks = [];
+  $('#liveBtn').hidden = true;
   view('recording');
   setNote('Listening...');
   $('#stopBtn').focus({ preventScroll: true }); // Space or Enter stops
@@ -457,10 +614,6 @@ async function record() {
 
   // recording never waits for a download: the text catches up when the model is ready
   if (!j.auto) startSession(j, j.lang).catch((err) => fail(j, err));
-  else {
-    const last = lastLang();
-    if (await isCached(LANGS[last].model + '.tzf.gz') && !j.lang && !stale(j)) startSession(j, last).catch((err) => fail(j, err));
-  }
 }
 
 function onMicPcm(j, pcm) {
@@ -530,19 +683,24 @@ async function checkLang(j) {
   try {
     const speech = speechOnly(join(j.chunks));
     if (speech.length < sec * RATE) { j.nextCheck = j.samples + RATE / 2; return; }
-    const found = await detect(speech.subarray(0, sec * RATE));
+    const found = await detect(speech.subarray(0, sec * RATE), sure);
     if (stale(j) || j.stopped) return;
     j.step++;
-    if (!found || found.p < sure) return;
-    if (found.code === j.lang) j.confirmed = true;
-    else if (!j.confirmed || found.p >= 0.8) {
-      j.confirmed = true;
-      startSession(j, found.code).catch((err) => fail(j, err));
-    }
+    if (!found?.sure) return;
+    if (found.code === j.guess?.code || (j.guess && found.p < 0.8)) return;
+    j.guess = found;
+    const have = await haveModel(found.code);
+    if (stale(j) || j.stopped) return;
+    $('#liveBtn').hidden = have || found.code === j.lang;
+    $('#liveBtn').textContent = `Show live text in ${LANGS[found.code].name} (${sizeOf(found.code)} download)`;
+    if (have && found.code !== j.lang) startSession(j, found.code).catch((err) => fail(j, err));
   } finally {
     j.checking = false;
   }
 }
+
+// a detector that cannot load must not cost the recording: the user is asked instead
+const identifyOrAsk = (chunks) => identify(speechOnly(join(chunks, 60 * RATE))).catch((err) => { console.warn(err); return null; });
 
 async function stopRecording() {
   const j = job;
@@ -554,17 +712,15 @@ async function stopRecording() {
   setNote('Writing the text...');
   try {
     let code = j.lang;
-    if (j.auto && !j.confirmed) {
-      const speech = speechOnly(join(j.chunks, 60 * RATE));
-      const found = speech.length > RATE / 2 ? await detect(speech) : null;
+    if (j.auto && (!code || j.guess.code !== code)) {
+      code = await confirmLang(j, j.guess || await identifyOrAsk(j.chunks));
       if (stale(j)) return;
-      if (found && found.p >= LIKELY) code = found.code;
     }
     const left = j.chunks.slice(j.sent);
     if (j.live && code === j.lang && join(left).length < 2 * RATE) {
       if (left.length) engine.postMessage({ type: 'audio', id: j.id, pcm: join(left) });
       engine.postMessage({ type: 'stop', id: j.id });
-    } else await transcribeChunks(j, code || lastLang());
+    } else await transcribeChunks(j, code);
   } catch (err) {
     fail(j, err);
   }
@@ -711,7 +867,7 @@ async function* decode(file, info) {
   }
 }
 
-async function openFile(file, lang = $('#lang').value) {
+async function openFile(file, lang = langPick.value) {
   if (!file) return;
   if (mic || opening) return toast('Stop the recording first.');
   if (/^(image|text)\/|pdf|zip|msword|officedocument/.test(file.type)) return toast('This is not an audio or video file.');
@@ -731,21 +887,20 @@ async function openFile(file, lang = $('#lang').value) {
     // auto-detect listens to the first 30 seconds of speech
     const head = [];
     if (j.auto) {
-      const speech = [];
       let n = 0;
       while (n < 30 * RATE && head.length < 60) {
         const { value, done } = await pieces.next();
         if (stale(j)) return;
         if (done) break;
         head.push(value);
-        const s = speechOnly(value);
-        speech.push(s);
-        n += s.length;
+        n += speechOnly(value).length;
       }
-      setNote('Finding the language...');
-      const found = n > RATE / 2 ? await detect(join(speech)) : null;
-      if (stale(j)) return;
-      setLang(j, found && found.p >= (store.get('lang') ? LIKELY : 0.1) ? found.code : lastLang());
+      if (head.length) {
+        setNote('Finding the language...');
+        const code = await confirmLang(j, await identifyOrAsk(head));
+        if (stale(j)) return;
+        setLang(j, code);
+      }
     } else setLang(j, j.lang);
 
     if (head.length || !j.auto) {
@@ -1137,16 +1292,13 @@ async function copy() {
 
 // ---------- page ----------
 
-const sorted = Object.entries(LANGS).sort((a, b) => a[1].name.localeCompare(b[1].name));
-for (const sel of [$('#lang'), $('#relang')]) {
-  sel.append(new Option('Auto-detect', 'auto'), ...sorted.map(([code, l]) => new Option(l.name, code)));
-}
-if (LANGS[store.get('picked')]) $('#lang').value = store.get('picked');
-$('#lang').onchange = () => { store.set('picked', $('#lang').value); };
+if (LANGS[store.get('picked')]) langPick.value = store.get('picked');
+langPick.onchange = () => { remember(langPick.value); prepare(langPick.value); };
 
 // wrong language? run the same sound again in the right one
-$('#relang').onchange = async () => {
-  const lang = $('#relang').value;
+relangPick.onchange = async () => {
+  const lang = relangPick.value;
+  if (lang !== 'auto') remember(lang);
   const old = job;
   if (old.kind === 'file') return openFile(old.file, lang);
   const j = newJob('mic', old.name, lang);
@@ -1156,9 +1308,8 @@ $('#relang').onchange = async () => {
   setNote('Writing the text...');
   try {
     if (j.auto) {
-      const found = await detect(speechOnly(join(j.chunks, 60 * RATE)));
+      j.lang = await confirmLang(j, await identifyOrAsk(j.chunks));
       if (stale(j)) return;
-      j.lang = found?.code || lastLang();
     }
     await transcribeChunks(j, j.lang);
   } catch (err) {
@@ -1170,7 +1321,17 @@ $('#recordBtn').onclick = record;
 $('#stopBtn').onclick = stopRecording;
 $('#fileBtn').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = (ev) => { openFile(ev.target.files[0]); ev.target.value = ''; };
-$('#cancelBtn').onclick = reset;
+$('#cancelBtn').onclick = $('#askCancel').onclick = () => { if (mayReplace()) reset(); };
+$('#askLang').onchange = async () => {
+  const codes = BASES[$('#askLang').value];
+  if (!codes) return;
+  if (codes.length < 2) return settle('lang', codes[0]);
+  // the kinds of a language share one model, so it can load while the user picks one
+  await offer(`Which ${nameOf(baseOf(codes[0]))}?`, codes);
+  document.querySelectorAll('#askPicks button').forEach((b, i) => { b.textContent = kindOf(codes[i]); });
+  prepare(codes[0]);
+};
+$('#liveBtn').onclick = () => { $('#liveBtn').hidden = true; remember(job.guess.code); startSession(job, job.guess.code).catch((err) => fail(job, err)); };
 $('#newBtn').onclick = () => { if (!mayReplace()) return; reset(); stage.scrollIntoView({ block: 'nearest' }); };
 $('#playBtn').onclick = togglePlay;
 media.onclick = togglePlay;
@@ -1179,6 +1340,11 @@ $('#speed').onclick = () => {
   media.playbackRate = next;
   $('#speed').textContent = next + 'x';
 };
+media.volume = 0.5;
+$('.volume').hidden = media.volume !== 0.5; // iPhones only have their own volume buttons
+media.volume = 1;
+$('#volume').oninput = (ev) => { media.volume = ev.target.value; };
+$('#volume').onpointerup = (ev) => ev.target.blur(); // gives the keyboard shortcuts back
 $('#ccBtn').onclick = (ev) => {
   captions = !captions;
   track.mode = captions ? 'showing' : 'hidden';

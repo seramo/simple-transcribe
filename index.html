@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="assets/css/style.min.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/style.min.css?v=1.0.1">
 
 <script type="application/ld+json">
 {
@@ -46,7 +46,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "Is Simple Transcribe free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free, with no account, no time limit and nothing to install." } },
         { "@type": "Question", "name": "Are my recordings uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "No. The speech model runs inside your browser, so your voice and files never leave your device." } },
-        { "@type": "Question", "name": "How do I convert an MP3 file to text?", "acceptedAnswer": { "@type": "Answer", "text": "Click Choose file and pick the MP3, or drop it on the page. The language is found for you and the text appears as it is written." } },
+        { "@type": "Question", "name": "How do I convert an MP3 file to text?", "acceptedAnswer": { "@type": "Answer", "text": "Click Choose file and pick the MP3, or drop it on the page. Confirm the language it finds, and the text appears as it is written." } },
         { "@type": "Question", "name": "Can I transcribe a video or get its subtitles?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open an MP4, MKV, MOV, WebM or AVI video. You get the text, see it as subtitles on the video, and can download an SRT or VTT file." } },
         { "@type": "Question", "name": "How do I transcribe a Telegram voice message?", "acceptedAnswer": { "@type": "Answer", "text": "Save the voice message from Telegram as a file, then open it here. It is an OGG file and works as it is." } },
         { "@type": "Question", "name": "Which speech model does it use?", "acceptedAnswer": { "@type": "Answer", "text": "TinyASR, the open-source speech recognition model by Telegram. It does best with clear speech, so read important text again if there is noise or music." } },
@@ -89,6 +89,7 @@
           </button>
           <button class="filerow" id="fileBtn" type="button"><span>or any audio or video</span><b>Choose file</b></button>
           <label class="langpick">Language <select id="lang" autocomplete="off"></select></label>
+          <p class="note" id="langNote"></p>
         </div>
 
         <div class="recording" data-view="recording" hidden>
@@ -96,6 +97,7 @@
           <canvas id="level" aria-hidden="true"></canvas>
           <button class="stop" id="stopBtn" type="button">Stop</button>
           <p class="note" role="status"></p>
+          <button class="textbtn" id="liveBtn" type="button" hidden></button>
         </div>
 
         <div class="working" data-view="working" hidden>
@@ -103,6 +105,14 @@
           <div class="progress wait" id="progress"><i></i></div>
           <p class="note" role="status"></p>
           <button class="textbtn" id="cancelBtn" type="button">Cancel</button>
+        </div>
+
+        <div class="working" data-view="ask" hidden>
+          <b id="askTitle" role="status"></b>
+          <div class="picks" id="askPicks"></div>
+          <label class="langpick"><select id="askLang" aria-label="Another language" autocomplete="off"></select></label>
+          <p class="note" id="askNote"></p>
+          <button class="textbtn" id="askCancel" type="button">Cancel</button>
         </div>
 
         <div data-view="player" hidden>
@@ -114,6 +124,10 @@
             </button>
             <canvas id="wave" aria-hidden="true"></canvas>
             <span class="time" id="time"></span>
+            <label class="volume" title="Volume">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9zM15.5 8.2v7.6a4.2 4.2 0 0 0 0-7.6z"/></svg>
+              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" autocomplete="off">
+            </label>
             <button class="speed" id="ccBtn" type="button" aria-pressed="true" title="Subtitles on the video" hidden>CC</button>
             <button class="speed" id="speed" type="button" title="Playback speed">1x</button>
           </div>
@@ -149,7 +163,7 @@
     <h2 id="how">How to transcribe audio to text</h2>
     <ol class="steps">
       <li><b>Record or open a file</b><span>Speak into your microphone, or pick any audio or video file.</span></li>
-      <li><b>Watch the text appear</b><span>The language is found for you. Nothing to set up.</span></li>
+      <li><b>Watch the text appear</b><span>The language is found for you. Confirm it, or pick another.</span></li>
       <li><b>Copy or download</b><span>Take it as plain text, or as SRT and VTT subtitles.</span></li>
     </ol>
   </section>
@@ -160,7 +174,7 @@
       <li><h3>Private by design</h3><p>The speech model runs in your browser. Nothing is uploaded, ever.</p></li>
       <li><h3>Live text</h3><p>Words appear while you speak, then get polished when you stop.</p></li>
       <li><h3>Any file</h3><p>Audio or video, short or hours long. If it has speech, open it.</p></li>
-      <li><h3>Finds the language</h3><p>It listens first and picks the language. You can choose it too.</p></li>
+      <li><h3>Finds the language</h3><p>It listens first and suggests the language. You can choose it too.</p></li>
       <li><h3>Click to listen</h3><p>Click a word and hear that exact moment. Great for checking.</p></li>
       <li><h3>Video subtitles</h3><p>Open a video, see the subtitles on it, and save them as SRT or VTT.</p></li>
       <li><h3>Punctuation</h3><p>Sentences, commas and paragraphs are written for you.</p></li>
@@ -208,7 +222,7 @@
     <div class="faq">
       <details><summary>Is Simple Transcribe free?</summary><p>Yes. It is free, with no account, no time limit and nothing to install.</p></details>
       <details><summary>Are my recordings uploaded?</summary><p>No. The speech model runs inside your browser, so your voice and files never leave your device.</p></details>
-      <details><summary>How do I convert an MP3 file to text?</summary><p>Click Choose file and pick the MP3, or drop it on the page. The language is found for you and the text appears as it is written.</p></details>
+      <details><summary>How do I convert an MP3 file to text?</summary><p>Click Choose file and pick the MP3, or drop it on the page. Confirm the language it finds, and the text appears as it is written.</p></details>
       <details><summary>Can I transcribe a video or get its subtitles?</summary><p>Yes. Open an MP4, MKV, MOV, WebM or AVI video. You get the text, see it as subtitles on the video, and can download an SRT or VTT file.</p></details>
       <details><summary>How do I transcribe a Telegram voice message?</summary><p>Save the voice message from Telegram as a file, then open it here. It is an OGG file and works as it is.</p></details>
       <details><summary>Which speech model does it use?</summary><p>TinyASR, the open-source speech recognition model by Telegram. It does best with clear speech, so read important text again if there is noise or music.</p></details>
@@ -231,6 +245,6 @@
 <div class="drop" id="drop" aria-hidden="true"><span>Drop to transcribe</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/app.min.js?v=1.0.0" defer></script>
+<script src="assets/js/app.min.js?v=1.0.1" defer></script>
 </body>
 </html>
